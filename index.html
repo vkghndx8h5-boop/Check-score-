@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>成績查詢系統</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      text-align: center;
+      padding: 40px;
+    }
+    .box {
+      background: white;
+      max-width: 420px;
+      margin: auto;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    input {
+      padding: 10px;
+      font-size: 16px;
+      width: 80%;
+      margin-top: 10px;
+    }
+    button {
+      padding: 10px 20px;
+      margin-top: 15px;
+      font-size: 16px;
+      border: none;
+      background: #4CAF50;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .result {
+      margin-top: 20px;
+      font-size: 16px;
+      text-align: left;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>📊 成績查詢系統</h2>
+  <p>請輸入身分證後 5 碼</p>
+  <input type="text" id="idInput" placeholder="例如：97869">
+  <br>
+  <button onclick="search()">查詢</button>
+
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+const data = {
+  "97869": { name: "王宇杰", quiz: 57, hw: 100, avg: 79, bonus: 14, chinese: 91 },
+  "03559": { name: "王耀霆", quiz: 47, hw: 58, avg: 53, bonus: 7, chinese: 74 },
+  "37665": { name: "江至家", quiz: 70, hw: 50, avg: 60, bonus: 0, chinese: 72 },
+  "09018": { name: "何建鋐", quiz: 37, hw: 42, avg: 40, bonus: 3, chinese: 50 },
+  "82355": { name: "余定穎", quiz: 36, hw: 67, avg: 52, bonus: 0, chinese: 70 },
+  "43058": { name: "吳鎧宸", quiz: 23, hw: 50, avg: 37, bonus: 6, chinese: 60 },
+  "68807": { name: "呂居璋", quiz: 74, hw: 42, avg: 58, bonus: 9, chinese: 78 },
+  "70629": { name: "呂秉宏", quiz: 45, hw: 21, avg: 33, bonus: 6, chinese: 57 },
+  "42202": { name: "李旻翰", quiz: 41, hw: 8, avg: 25, bonus: 1, chinese: 55 },
+  "10742": { name: "李嘉鑫", quiz: 6, hw: 100, avg: 53, bonus: 4, chinese: 42 },
+  "46639": { name: "洪浩原", quiz: 68, hw: 54, avg: 61, bonus: 14, chinese: 73 },
+  "42695": { name: "張宸禎", quiz: 66, hw: 100, avg: 83, bonus: 6, chinese: 90 },
+  "11929": { name: "梁鈞智", quiz: 27, hw: 42, avg: 35, bonus: 6, chinese: 43 },
+  "71126": { name: "郭峯誠", quiz: 42, hw: 100, avg: 71, bonus: 10, chinese: 78 },
+  "01859": { name: "陳士傑", quiz: 83, hw: 70, avg: 77, bonus: 14, chinese: 87 },
+  "01262": { name: "陳琮諺", quiz: 38, hw: 63, avg: 51, bonus: 14, chinese: 64 },
+  "18633": { name: "陳鵬守", quiz: 42, hw: 54, avg: 48, bonus: 8, chinese: 80 },
+  "68165": { name: "曾梓豪", quiz: 63, hw: 54, avg: 59, bonus: 5, chinese: 66 },
+  "01466": { name: "黃裕倡", quiz: 10, hw: 0, avg: 5, bonus: 1, chinese: 31 },
+  "27696": { name: "葉祐安", quiz: 36, hw: 58, avg: 47, bonus: 0, chinese: 58 },
+  "98302": { name: "劉丞祥", quiz: 46, hw: 38, avg: 42, bonus: 4, chinese: 56 },
+  "97243": { name: "蔡典罡", quiz: 37, hw: 100, avg: 69, bonus: 3, chinese: 61 },
+  "19327": { name: "蔡韋智", quiz: 20, hw: 42, avg: 31, bonus: 3, chinese: 44 },
+  "03791": { name: "鄭群叡", quiz: 13, hw: 0, avg: 7, bonus: 3, chinese: 18 },
+  "52700": { name: "盧宇峻", quiz: 64, hw: 100, avg: 82, bonus: 14, chinese: 90 },
+  "56599": { name: "謝子硯", quiz: 21, hw: 25, avg: 23, bonus: 14, chinese: 60 },
+  "47092": { name: "謝合鈞", quiz: 64, hw: 100, avg: 82, bonus: 10, chinese: 78 },
+  "37996": { name: "簡嘉毅", quiz: 30, hw: 33, avg: 32, bonus: 5, chinese: 50 },
+  "48080": { name: "羅久祐", quiz: 73, hw: 67, avg: 70, bonus: 3, chinese: 80 },
+  "99372": { name: "蘇景利", quiz: 17, hw: 13, avg: 15, bonus: 4, chinese: 41 },
+  "83860": { name: "張若涵", quiz: 51, hw: 42, avg: 47, bonus: 4, chinese: 65 },
+  "65035": { name: "郭家菱", quiz: 40, hw: 38, avg: 39, bonus: 5, chinese: 53 },
+  "85096": { name: "鄭伊珊", quiz: 65, hw: 100, avg: 83, bonus: 6, chinese: 86 }
+};
+
+function search() {
+  const id = document.getElementById("idInput").value.trim();
+  const resultDiv = document.getElementById("result");
+
+  if (data[id]) {
+    const s = data[id];
+    resultDiv.innerHTML = `
+      <strong>姓名：</strong>${s.name}<br>
+      <strong>小考+龍騰：</strong>${s.quiz}<br>
+      <strong>作業平常表現：</strong>${s.hw}<br>
+      <strong>兩項平均：</strong>${s.avg}<br>
+      <strong>加分：</strong>${s.bonus}<br>
+      <strong>📘 國文學期成績：</strong>${s.chinese}
+    `;
+  } else {
+    resultDiv.innerHTML = "❌ 查無資料，請確認身分證後5碼是否正確";
+  }
+}
+</script>
+
+</body>
+</html>
